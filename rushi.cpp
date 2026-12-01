@@ -1,57 +1,81 @@
 #include<iostream>
-#include<string>
+#include<cmath>
 using namespace std;
 
-class Book{
-private:
-int bookId;
-string title;
-string author;
-float price;
-static int bookCount;
-
+class calculator {
 public:
-Book(int id =0, string t="Unknown", string a="Unknown",float p= 0.0){
-bookId+id;
-title =t;
-author=a;
-price=p;
-bookCount++;
-cout<<"Book created.Total books:"<<bookCount<<endl;
+int add(int a, int b) {return a+b;}
+double add (double a,double b) {return a+b;}
+int add(int a, int b,int c){return a+b+c;}
+double divide(int a,int b){
+if(b==0) {cout<<"Division by zero!"<<endl;return 0;}
+return(double)a/b;
 }
-Book(const Book &b){
-bookId=b.bookId;
-title=b.title;
-author=b.author;
-price=b.price;
-bookCount++;
-cout<<"Book copied.Total books:"<<bookCount<<endl;
-}
-~Book(){
-bookCount--;
-cout<<"Book destroyed. Total books:"<<bookCount<<endl;
-}
-void display() const{
-cout<<"Book ID:"<<bookId<<endl;
-cout<<"Title:"<<title<<endl;
-cout<<"Author:"<<author<<endl;
-cout<<"Price:"<<price<<endl;
-}
-
-static int getBookCount() {
-return bookCount;
+double divide(double a,double b) {
+if (b==0) {cout <<"Division by zero!"<<endl;return 0;}
+return a/b;
 }
 };
 
-int Book::bookCount=0;
+class Distance {
+private:
+int feet;
+int inches;
 
-int main(){
-Book b1(101,"C++ Programming","Bjarne Stroustrup",4500);
-b1.display();
+void normalize () {
+if (inches>=12) {
+feet+=inches/12;
+inches=inches%12;
+}
+}
 
-Book b2(b1);
-b2.display();
+public:
+Distance (int f=0,int i=0):feet(f),inches(i){normalize();
+}
 
-cout<<"Total books:"<<Book::getBookCount()<<endl;
+Distance operator +(const Distance &d) {
+Distance result ;
+result .feet=feet+d.feet;
+result.inches=inches+d.inches;
+result.normalize();
+return result;
+}
+
+Distance operator-(const Distance &d) {
+int totalInches1=feet*12+inches;
+int totalInches2=d.feet*12+d.inches;
+int diff=totalInches1-totalInches2;
+if (diff<0) {
+cout<<"Negative distance!"<<endl;
+return Distance (0,0);
+}
+return Distance(diff/12,diff%12);
+}
+bool operator==(const Distance &d){
+return(feet==d.feet&&inches ==d.inches);
+}
+
+friend ostream& operator<<(ostream &out,const Distance &d) {
+out<<d.feet<<"feet"<<d.inches<<"inches";
+return out;
+}
+};
+
+int main() {
+calculator calc ;
+cout<<"Add int:"<<calc.add(5,3)<<endl;
+cout<<"Add double:"<<calc.add(5.5,3.2)<<endl;
+cout<<"Add 3 ints:"<<calc.add(5,3,2)<<endl;
+
+Distance d1(5,8),d2(3,6);
+Distance d3=d1+d2;
+Distance d4=d1-d2;
+
+cout<<"d1:"<<d1<<endl;
+cout<<"d2:"<<d2<<endl;
+cout<<"d1+d2:"<<d3<<endl;
+cout<<"d1-d2:"<<d4<<endl;
+cout<<"d1==d2:"<<(d1==d2?"True":"False")<<endl;
+
 return 0;
-} 
+}
